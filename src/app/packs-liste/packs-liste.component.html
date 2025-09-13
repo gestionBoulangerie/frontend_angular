@@ -1,0 +1,99 @@
+  <!-- HTML amélioré avec images et design moderne -->
+<div class="produits-container">
+  <!-- Toolbar avec panier -->
+  <div class="toolbar">
+    <div class="toolbar-content">
+      <h1 class="page-title">🍞 Notre Sélection</h1>
+
+    </div>
+  </div>
+  <!-- Section Packs -->
+  <section class="section-packs">
+    <div class="section-header">
+      <h2 class="section-title">
+        <span class="title-icon">🎁</span>
+        Nos Packs Gourmands
+      </h2>
+      <p class="section-subtitle">Des assortiments pensés pour vous faire plaisir</p>
+    </div>
+
+    <div class="packs-grid">
+      <div *ngFor="let pack of packs" class="pack-card">
+        <!-- Image du pack -->
+        <div class="pack-image-container">
+          <img src="assets/images/default-pack.png" [alt]="pack.nom" class="pack-image">
+          <div class="pack-badge">PACK</div>
+        </div>
+
+
+
+        <!-- Informations du pack -->
+        <div class="pack-info">
+          <h3 class="pack-title">{{ pack.nom }}</h3>
+          <p class="pack-description">{{ pack.description }}</p>
+
+          <!-- Prix -->
+          <div class="pack-price">
+            <span class="price-label">Prix du pack :</span>
+            <span class="price-value">{{ pack.prix }} CFA</span>
+          </div>
+
+          <!-- Économies réalisées -->
+          <div class="savings-info">
+            <span class="savings-text">💰 Économisez jusqu'à 15%</span>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="pack-actions">
+          <button class="add-pack-btn" (click)="ajouterPack(pack)" *ngIf="auth.isLoggedIn() && auth.getRole() === 'client'">
+            <span class="btn-icon">🎁</span>
+            <span class="btn-text">Ajouter le Pack</span>
+          </button>
+
+          <button class="view-pack-btn" (click)="voirDetailsPack(pack)">
+            👁️ Voir détails
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- MODAL Panier -->
+<div class="modal-backdrop" *ngIf="showPanier" (click)="togglePanier()"></div>
+<div class="modal-panier" *ngIf="showPanier">
+  <div class="modal-header">
+    <h2 class="modal-title">🛒 Mon Panier</h2>
+    <button class="modal-close-btn" (click)="togglePanier()">✕</button>
+  </div>
+  <div class="modal-body">
+    <app-panier></app-panier>
+  </div>
+</div>
+
+
+<!-- MODAL Pack -->
+<div class="modal-backdrop" *ngIf="showPackModal" (click)="fermerPackModal()"></div>
+<div class="modal-pack" *ngIf="showPackModal">
+  <div class="modal-header">
+    <h2 class="modal-title">🎁 {{ selectedPack?.nom }}</h2>
+    <button class="modal-close-btn" (click)="fermerPackModal()">✕</button>
+  </div>
+  <div class="modal-body">
+    <p>{{ selectedPack?.description }}</p>
+    <h3>Produits inclus :</h3>
+    <ul>
+      <li *ngFor="let detail of selectedPack?.detailPacks">
+        <img *ngIf="detail.produit?.photo" [src]="'http://localhost:8000/storage/' + detail.produit?.photo">
+        {{ detail.produit?.nom }} × {{ detail.quantite }}
+        ({{ detail.prix_reference }} CFA)
+      </li>
+    </ul>
+    <div class="pack-price">
+      <span class="price-label">Prix total :</span>
+      <span class="price-value">{{ selectedPack?.prix }} CFA</span>
+    </div>
+  </div>
+</div>

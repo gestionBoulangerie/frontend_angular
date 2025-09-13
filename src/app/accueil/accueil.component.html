@@ -1,0 +1,124 @@
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <h1>🥐 Bienvenue dans notre Boulangerie</h1>
+    <p>Des produits frais du jour, livrés avec amour ❤️</p>
+    <a routerLink="/produit" class="btn-cta">Découvrir nos produits</a>
+    
+    <a routerLink="/pack" class="btn-cta">Découvrir nos Packs</a>
+  </div>
+</section>
+
+<div class="dashboard-container">
+<!-- PACKS -->
+<section class="section-packs" *ngIf="packs.length > 0">
+  <div class="section-header">
+    <h2>🎁 Packs Gourmands</h2>
+    <p>Des assortiments pensés pour vous faire plaisir</p>
+  </div>
+
+  <div class="packs-grid">
+    <div *ngFor="let pack of packs" class="pack-card">
+      <img [src]=" 'assets/images/default-pack.png'" [alt]="pack.nom" />
+
+      <div class="pack-info">
+        <h3>{{ pack.nom }}</h3>
+        <p>{{ pack.description }}</p>
+
+        <!-- Prix -->
+        <div class="pack-price">
+          <span>{{ pack.prix }} CFA</span>
+        </div>
+
+        <!-- Actions -->
+        <div class="pack-actions">
+          <button  (click)="ajouterPack(pack)" *ngIf="auth.isLoggedIn() && auth.getRole() === 'client'">🛒 Ajouter</button>
+          <button (click)="voirDetailsPack(pack)">👁️ Voir détails</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- PRODUITS CLASSIQUES -->
+<section class="section-produits" *ngIf="produits.length > 0">
+  <div class="section-header">
+    <h2>🥖 Nos spécialités</h2>
+    <p>Découvrez notre sélection de produits artisanaux, préparés avec passion et des ingrédients de qualité</p>
+  </div>
+
+  <div class="products-grid">
+    <div *ngFor="let produit of produits" class="product-card">
+      <img [src]="produit.photo || 'assets/images/default-product.png'" [alt]="produit.nom" />
+
+      <div class="product-info">
+        <h3>{{ produit.nom }}</h3>
+        <p>{{ produit.description }}</p>
+
+        <!-- Allergènes -->
+        <p class="allergenes" >
+          ⚠️ Allergènes :
+          {{ produit.allergenes.join(', ') }}
+        </p>
+
+        <!-- Prix -->
+        <div class="product-price">
+          <span>{{ produit.prix }}€</span>
+        </div>
+
+        <!-- Actions -->
+        <div class="product-actions">
+          <button *ngIf="auth.isLoggedIn() && auth.getRole() === 'client'" (click)="ajouterProduit(produit)">🛒 Ajouter</button>
+          <button *ngIf="!auth.isLoggedIn()" routerLink="/login">🔑 Connectez-vous</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- TÉMOIGNAGES -->
+<section class="section-temoignages">
+  <div class="section-header">
+    <h2>💬 Ce que disent nos clients</h2>
+  </div>
+  <div class="temoignages-grid">
+    <div class="temoignage">
+      ⭐⭐⭐⭐⭐ <p>"Meilleure baguette de la ville !"</p><span>- Awa</span>
+    </div>
+    <div class="temoignage">
+      ⭐⭐⭐⭐⭐ <p>"Service rapide et produits toujours frais."</p><span>- Mamadou</span>
+    </div>
+    <div class="temoignage">
+      ⭐⭐⭐⭐⭐ <p>"Le pack gourmand est parfait pour la famille."</p><span>- Fatou</span>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<!-- MODAL Pack -->
+<div class="modal-backdrop" *ngIf="showPackModal" (click)="fermerPackModal()"></div>
+<div class="modal-pack" *ngIf="showPackModal">
+  <div class="modal-header">
+    <h2 class="modal-title">🎁 {{ selectedPack?.nom }}</h2>
+    <button class="modal-close-btn" (click)="fermerPackModal()">✕</button>
+  </div>
+  <div class="modal-body">
+    <p>{{ selectedPack?.description }}</p>
+    <h3>Produits inclus :</h3>
+    <ul>
+      <li *ngFor="let detail of selectedPack?.detailPacks">
+        <img *ngIf="detail.produit?.photo" [src]="'http://localhost:8000/storage/' + detail.produit?.photo">
+        {{ detail.produit?.nom }} × {{ detail.quantite }}
+        ({{ detail.prix_reference }} CFA)
+      </li>
+    </ul>
+    <div class="pack-price">
+      <span class="price-label">Prix total :</span>
+      <span class="price-value">{{ selectedPack?.prix }} CFA</span>
+    </div>
+  </div>
+</div>

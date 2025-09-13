@@ -1,0 +1,199 @@
+<div class="dashboard-container">
+  <!-- En-tête -->
+  <div class="dashboard-header">
+    <h1 class="dashboard-title">Gestion des Packs</h1>
+    <p class="dashboard-subtitle">Créez et modifiez vos packs de produits</p>
+  </div>
+<div *ngIf="successMessage" class="alert alert-success">
+  {{ successMessage }}
+</div>
+
+<div *ngIf="errorMessage" class="alert alert-danger">
+  {{ errorMessage }}
+</div>
+
+  <!-- Navigation -->
+  <div class="nav-tabs">
+    <a href="/admin" class="nav-tab">
+      <span>📊</span> Vue d'ensemble
+    </a>
+    <a routerLink="/produits" class="nav-tab">
+      <span>📦</span> Produits
+    </a>
+    <a routerLink="/categories" class="nav-tab">
+      <span>🏷️</span> Catégories
+    </a>
+    <a routerLink="/packs" class="nav-tab active">
+      <span>🎁</span> Packs
+    </a>
+    <a routerLink="/promotions" class="nav-tab">
+      <span>💸</span> Promotions
+    </a>
+    <a href="/commandes" class="nav-tab">
+      <span>🛒</span> Commandes
+    </a>
+    
+    <a routerLink="/users" class="nav-tab ">
+      <span>👤</span> Utilisateurs
+    </a>
+        <a routerLink="/livraisons" class="nav-tab">
+            <span>🚚</span> Livraisons
+        </a>
+    
+  </div>
+
+  <!-- Section packs -->
+  <div class="section-header">
+    <h2 class="section-title">Liste des Packs</h2>
+    <button class="btn-ajouter" (click)="ouvrirModal()">
+      <span>+</span> Ajouter un pack
+    </button>
+  </div>
+
+  <!-- Loader -->
+  <div *ngIf="packs.length === 0" class="loading">
+    <div class="spinner"></div>
+    <p>Chargement en cours...</p>
+  </div>
+
+  <!-- Liste des packs -->
+  <div class="packs-list" *ngIf="packs.length > 0">
+    <div *ngFor="let pack of packs" class="pack-card">
+      <div class="pack-info">
+        <h3 class="pack-nom">{{ pack.nom }}</h3>
+        <p class="pack-description">{{ pack.description }}</p>
+        <div class="pack-meta">
+          <span class="pack-prix">{{ pack.prix | currency:'EUR':'symbol' }}</span>
+          <span class="pack-reduction">Réduction: {{ pack.reduction || 0 }}%</span>
+          <span class="pack-actif" [class.actif]="pack.actif" [class.inactif]="!pack.actif">
+            {{ pack.actif ? 'Actif' : 'Inactif' }}
+          </span>
+        </div>
+<div class="pack-produits">
+  <h4>Produits du pack:</h4>
+  <ul>
+    <li *ngFor="let dp of pack.detailPacks">
+  <img *ngIf="dp.produit?.photo" [src]="'http://localhost:8000/storage/' + dp.produit?.photo">
+  {{ dp.produit?.nom }} × {{ dp.quantite }}
+  — {{ dp.produit?.prix }} €
+</li>
+
+  </ul>
+</div>
+
+      </div>
+
+      <div class="pack-actions">
+        <button class="btn-action btn-edit" (click)="ouvrirModal(pack)">✏️</button>
+        <button class="btn-action btn-delete" (click)="supprimerPack(pack.id!)">🗑️</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal ajout/modification pack -->
+<div class="modal-overlay" [class.active]="modalOuvert" (click)="fermerModal()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3 class="modal-title">
+        {{ modeEdition ? '✏️ Modifier le pack' : '➕ Ajouter un pack' }}
+      </h3>
+      <button class="btn-close" (click)="fermerModal()">&times;</button>
+    </div>
+
+    <form (ngSubmit)="sauvegarderPack()" #packForm="ngForm">
+      <!-- Nom -->
+      <div class="form-group">
+        <label class="form-label" for="nom">Nom <span class="required">*</span></label>
+        <input type="text" id="nom" name="nom" class="form-input"
+               [(ngModel)]="packActif.nom" required #nom="ngModel">
+        <div *ngIf="nom.invalid && nom.touched" class="error-text">
+          Le nom est obligatoire
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="form-group">
+        <label class="form-label" for="description">Description</label>
+        <textarea id="description" name="description" rows="3" class="form-input"
+                  [(ngModel)]="packActif.description"></textarea>
+      </div>
+
+      <!-- Prix -->
+      <div class="form-group">
+        <label class="form-label" for="prix">Prix (€) <span class="required">*</span></label>
+        <input type="number" id="prix" name="prix" class="form-input"
+               min="0" [(ngModel)]="packActif.prix" required #prix="ngModel">
+        <div *ngIf="prix.invalid && prix.touched" class="error-text">
+          Le prix est obligatoire et doit être positif
+        </div>
+      </div>
+
+      <!-- Réduction -->
+      <div class="form-group">
+        <label class="form-label" for="reduction">Réduction (%)</label>
+        <input type="number" id="reduction" name="reduction"
+               class="form-input" min="0"
+               [(ngModel)]="packActif.reduction">
+      </div>
+
+      <!-- Actif -->
+      <div class="form-group">
+        <label class="form-label">
+          <input type="checkbox" [(ngModel)]="packActif.actif" name="actif"> Actif
+        </label>
+      </div>
+
+      <!-- Sélection des produits -->
+      <div class="form-group">
+        <label class="form-label">Produits <span class="required">*</span></label>
+
+        <div class="produits-table">
+          <div class="produits-header">
+            <span>Sélection</span>
+            <span>Produit</span>
+            <span>Prix</span>
+            <span>Quantité</span>
+          </div>
+
+          <div *ngFor="let produit of produits" class="produits-row">
+            <!-- Checkbox -->
+            <input type="checkbox"
+                   [checked]="isProduitInPack(produit.id)"
+                   (change)="toggleProduit(produit, $event)">
+
+            <!-- Nom -->
+            <span>{{ produit.nom }}</span>
+
+            <!-- Prix -->
+            <span>{{ produit.prix | currency:'EUR':'symbol' }}</span>
+
+            <!-- Quantité -->
+            <input *ngIf="isProduitInPack(produit.id)"
+                   type="number" min="1"
+                   [ngModel]="getQuantiteProduit(produit.id)"
+                   (ngModelChange)="setQuantiteProduit(produit.id, $event)"
+                   [ngModelOptions]="{standalone:true}"
+                   class="quantite-input">
+          </div>
+        </div>
+
+        <!-- Erreur si aucun produit -->
+        <div *ngIf="((packActif.detailPacks?.length || 0) === 0) && packForm.submitted"
+             class="error-text">
+          Vous devez sélectionner au moins un produit
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" (click)="fermerModal()">
+          ❌ Annuler
+        </button>
+        <button type="submit" class="btn-save" [disabled]="packForm.invalid">
+          💾 {{ modeEdition ? 'Modifier' : 'Ajouter' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

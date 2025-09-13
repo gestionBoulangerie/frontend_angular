@@ -1,0 +1,162 @@
+<div class="dashboard-container">
+  <div class="commandes-container">
+    <h2 class="page-title">📦 Gestion des commandes</h2>
+    
+    <p class="dashboard-subtitle">Gérez vos commandes</p>
+    <!-- Messages -->
+    <div *ngIf="successMessage" class="alert alert-success">
+      {{ successMessage }}
+    </div>
+    <div *ngIf="errorMessage" class="alert alert-danger">
+      {{ errorMessage }}
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-tabs">
+      <a routerLink="/admin" class="nav-tab" *ngIf="auth.getRole() === 'administrateur'">
+        <span>📊</span> Vue d'ensemble
+      </a>
+      <a *ngIf="auth.getRole() === 'administrateur'" routerLink="/produits" class="nav-tab">
+        <span>📦</span> Produits
+      </a>
+      <a *ngIf="auth.getRole() === 'administrateur'" routerLink="/categories" class="nav-tab">
+        <span>🏷️</span> Catégories
+      </a>
+      <a *ngIf="auth.getRole() === 'administrateur'" routerLink="/packs" class="nav-tab">
+        <span>🎁</span> Packs
+      </a>
+      <a *ngIf="auth.getRole() === 'administrateur'" routerLink="/promotions" class="nav-tab">
+        <span>💸</span> Promotions
+      </a>
+
+      <a routerLink="/commandes" class="nav-tab active">
+        <span>🛒</span> Commandes
+      </a>
+
+      <a *ngIf="auth.getRole() === 'administrateur'" routerLink="/users" class="nav-tab">
+        <span>👤</span> Utilisateurs
+      </a>
+      <a routerLink="/livraisons" class="nav-tab">
+        <span>🚚</span> Livraisons
+      </a>
+    </div>
+
+
+
+
+    <!-- Messages -->
+    <div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
+    <div *ngIf="isLoading" class="loading">Chargement...</div>
+    <!-- Filtres -->
+    <div class="filters">
+      <!-- Filtre statut -->
+      <select [(ngModel)]="filtreStatut" (change)="appliquerFiltres()">
+        <option value="">-- Tous les statuts --</option>
+        <option value="en_attente">En attente</option>
+        <option value="confirmee">Confirmée</option>
+        <option value="en_preparation">En préparation</option>
+        <option value="prete">Prête</option>
+        <option value="en_livraison">En livraison</option>
+        <option value="livree">Livrée</option>
+        <option value="annulee">Annulée</option>
+      </select>
+
+      <!-- Recherche client -->
+      <input type="text" placeholder="🔎 Rechercher client" [(ngModel)]="rechercheClient"
+        (input)="appliquerFiltres()" />
+
+      <!-- Filtre date -->
+      <input type="date" [(ngModel)]="filtreDate" (change)="appliquerFiltres()" />
+    </div>
+
+    <!-- Tableau commandes -->
+    <table class="table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Client</th>
+          <th>Date</th>
+          <th>Montant</th>
+          <th>Statut</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let c of commandesFiltrees">
+          <td>{{ c.numero }}</td>
+          <td>{{ c.client.nom }} {{ c.client.prenom }}</td>
+          <td>{{ c.created_at | date:'short' }}</td>
+          <td>{{ c.montant_total | currency:'EUR' }}</td>
+          <td>
+            <select (change)="changerStatut(c, $event)" [value]="c.statut" [disabled]="c.statut !== 'en_attente'">
+              <option value="en_attente">En attente</option>
+              <option value="confirmee">Confirmée</option>
+              <option value="livree">Livrée</option>
+              <option value="annulee">Annulée</option>
+            </select>
+          </td>
+          <td>
+            <button class="btn-details" (click)="voirDetails(c.id)">🔍 Voir détails</button>
+            <button *ngIf="c.statut !== 'annulee'" class="btn-cancel" (click)="annulerCommande(c)">❌ Annuler</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+<!-- Modal détails -->
+<div class="modal-overlay" [class.active]="commandeSelectionnee" (click)="fermerDetails()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>Détails de la commande #{{ commandeSelectionnee?.numero }}</h3>
+      <button class="btn-close" (click)="fermerDetails()">&times;</button>
+    </div>
+
+    <div class="modal-content" *ngIf="commandeSelectionnee as cmd">
+      <h4>👤 Informations client</h4>
+      <p><b>Nom :</b> {{ cmd.client.nom }} {{ cmd.client.prenom }}</p>
+      <p><b>Email :</b> {{ cmd.client.email }}</p>
+      <p><b>Téléphone :</b> {{ cmd.client.telephone }}</p>
+      <p><b>Adresse :</b> {{ cmd.client.adresse }}</p>
+
+      <h4>📍 Livraison</h4>
+      <p><b>Adresse :</b> {{ cmd.adresse_livraison }}</p>
+      <p><b>Date prévue :</b> {{ cmd.livraison?.date_prevue | date:'short' }}</p>
+      <p><b>Statut :</b> {{ cmd.livraison?.statut || 'Non planifiée' }}</p>
+
+      <h4>🛒 Produits & Packs</h4>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>Nom</th>
+            <th>Quantité</th>
+            <th>Prix unitaire</th>
+            <th>Sous-total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let lc of commandeSelectionnee.ligneCommandes">
+            <td>{{ lc.type_ligne }}</td>
+            <td>{{ lc.produit?.nom || lc.pack?.nom }}</td>
+            <td>{{ lc.quantite }}</td>
+            <td>{{ lc.prix_unitaire | currency:'EUR' }}</td>
+            <td>{{ lc.sous_total | currency:'EUR' }}</td>
+          </tr>
+
+        </tbody>
+      </table>
+
+      <h4>💰 Total HT</h4>
+      <p class="total">{{ getTotalHT(cmd.montant_total) | currency:'EUR' }}</p>
+
+
+      <h4>💰 Total TC</h4>
+      <p class="total">{{ cmd.montant_total | currency:'EUR' }}</p>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-cancel" (click)="fermerDetails()">Fermer</button>
+    </div>
+  </div>
+</div>

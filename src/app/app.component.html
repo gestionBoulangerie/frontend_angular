@@ -1,0 +1,81 @@
+<nav class="navbar">
+  <div class="navbar-container">
+    <a href="#" class="logo">
+      <div class="logo-icon">🥖</div>
+      Boulangerie Artisanale
+    </a>
+
+    <!-- Menu principal -->
+    <ul class="nav-menu" [class.active]="mobileMenuActive">
+      <li><a routerLink="/accueil" (click)="closeMobileMenu()">Accueil</a></li>
+      <li><a routerLink="/produit" (click)="closeMobileMenu()">Produits</a></li>
+      <li><a routerLink="/pack" (click)="closeMobileMenu()">Packs</a></li>
+
+      <!-- Bouton panier dans la navbar -->
+      <div *ngIf="auth.getRole() === 'client'" class="nav-cart">
+        <button class="nav-icon" (click)="togglePanier()">
+          🛒 Panier
+          <span class="cart-badge">{{ panierService.getPanier().length }}</span>
+        </button>
+      </div>
+
+      <!-- Affichage selon le rôle -->
+      <li *ngIf="auth.getRole() === 'administrateur'">
+        <a routerLink="/admin" (click)="closeMobileMenu()">Administration</a>
+      </li>
+
+      <li *ngIf="auth.getRole() === 'client'">
+        <a routerLink="/mes-commandes" (click)="closeMobileMenu()">Mes Commandes</a>
+      </li>
+      <li *ngIf="auth.getRole() === 'client'">
+        <a routerLink="/chat" (click)="closeMobileMenu()">Chat</a>
+      </li>
+
+      <li *ngIf="auth.getRole() === 'employe'">
+        <a routerLink="/commandes" (click)="closeMobileMenu()">Commandes et livraisons</a>
+      </li>
+      <li *ngIf="auth.getRole() === 'employe'">
+        <a routerLink="/chat" (click)="closeMobileMenu()">les chat</a>
+      </li>
+    </ul>
+
+    <!-- Toggle menu mobile -->
+    <button class="mobile-menu-toggle" (click)="toggleMobileMenu()">☰</button>
+
+    <!-- Section droite -->
+    <div class="nav-right">
+      <ng-container *ngIf="auth.isLoggedIn(); else notLoggedIn">
+        <a href="#" class="nav-icon">
+          <span class="icon">👤</span>
+          <span>{{ user?.prenom }} {{ user?.nom }}</span>
+        </a>
+        <button class="nav-icon" (click)="logout()">
+          <span class="icon">🚪</span>
+          <span>Logout</span>
+        </button>
+      </ng-container>
+
+      <ng-template #notLoggedIn>
+        <a routerLink="/login" class="nav-icon">
+          <span class="icon">🔑</span>
+          <span>Login</span>
+        </a>
+      </ng-template>
+    </div>
+  </div>
+</nav>
+<!-- MODAL Panier global -->
+<div class="modal-backdrop" *ngIf="showPanier" (click)="togglePanier()"></div>
+<div class="modal-panier" *ngIf="showPanier">
+  <div class="modal-header">
+    <h2 class="modal-title">🛒 Mon Panier</h2>
+    <button class="modal-close-btn" (click)="togglePanier()">✕</button>
+  </div>
+  <div class="modal-body">
+    <app-panier></app-panier>
+  </div>
+</div>
+<!-- Contenu principal -->
+<div class="container" style="padding-top: 100px;">
+  <router-outlet></router-outlet>
+</div>

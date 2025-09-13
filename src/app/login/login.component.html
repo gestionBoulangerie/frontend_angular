@@ -1,0 +1,172 @@
+<!-- src/app/login/login.component.html -->
+<div class="login-container">
+  <div class="login-card">
+    <!-- Section image -->
+    <div class="image-section">
+      <div class="image-overlay">
+        <div class="logo">🎂 La Douce Pâtisserie</div>
+        <div class="tagline">L'art de la gourmandise française</div>
+      </div>
+    </div>
+
+    <!-- Section formulaire -->
+    <div class="form-section">
+      <div class="form-container">
+        <!-- Texte de bienvenue -->
+        <div class="welcome-text">
+          <h2>{{ isLoginMode ? 'Bon retour' : 'Rejoignez-nous' }}</h2>
+          <p>{{ isLoginMode ? 'Connectez-vous pour accéder à votre espace gourmand' : 'Créez votre compte pour une expérience personnalisée' }}</p>
+        </div>
+
+        <!-- Onglets -->
+        <div class="form-tabs">
+          <button 
+            type="button"
+            class="tab"
+            [class.active]="isLoginMode"
+            (click)="isLoginMode = true; resetForms()">
+            Connexion
+          </button>
+          <button 
+            type="button"
+            class="tab"
+            [class.active]="!isLoginMode"
+            (click)="isLoginMode = false; resetForms()">
+            Inscription
+          </button>
+        </div>
+
+        <!-- Message d'erreur global -->
+        <div *ngIf="errorMessage" class="error-message">
+          {{ errorMessage }}
+        </div>
+
+        <!-- Formulaire de connexion -->
+        <form *ngIf="isLoginMode" [formGroup]="loginForm" (ngSubmit)="onLogin()" class="auth-form">
+          <div class="input-group">
+            <label for="login-email">Adresse e-mail</label>
+            <input 
+              type="email" 
+              id="login-email" 
+              formControlName="email"
+              [class.error]="isLoginFieldInvalid('email')"
+              placeholder="votre-email@exemple.com">
+            <div *ngIf="isLoginFieldInvalid('email')" class="field-error">
+              <span *ngIf="getLoginControl('email')?.errors?.['required']">L'email est requis</span>
+              <span *ngIf="getLoginControl('email')?.errors?.['email']">Format d'email invalide</span>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label for="login-password">Mot de passe</label>
+            <input 
+              type="password" 
+              id="login-password" 
+              formControlName="password"
+              [class.error]="isLoginFieldInvalid('password')"
+              placeholder="••••••••">
+            <div *ngIf="isLoginFieldInvalid('password')" class="field-error">
+              <span *ngIf="getLoginControl('password')?.errors?.['required']">Le mot de passe est requis</span>
+              <span *ngIf="getLoginControl('password')?.errors?.['minlength']">Minimum 6 caractères</span>
+            </div>
+          </div>
+
+          <button 
+            type="submit" 
+            class="submit-btn"
+            [disabled]="isLoading || loginForm.invalid">
+            <span *ngIf="isLoading" class="spinner"></span>
+            {{ isLoading ? 'Connexion...' : 'Se connecter' }}
+          </button>
+
+          <div class="forgot-password">
+            <a href="#" (click)="$event.preventDefault()">Mot de passe oublié ?</a>
+          </div>
+        </form>
+
+        <!-- Formulaire d'inscription -->
+        <form *ngIf="!isLoginMode" [formGroup]="registerForm" (ngSubmit)="onRegister()" class="auth-form">
+          <div class="input-row">
+            <div class="input-group">
+              <label for="register-firstname">Prénom</label>
+              <input 
+                type="text" 
+                id="register-firstname" 
+                formControlName="firstName"
+                [class.error]="isRegisterFieldInvalid('firstName')"
+                placeholder="Prénom">
+              <div *ngIf="isRegisterFieldInvalid('firstName')" class="field-error">
+                <span *ngIf="getRegisterControl('firstName')?.errors?.['required']">Le prénom est requis</span>
+                <span *ngIf="getRegisterControl('firstName')?.errors?.['minlength']">Minimum 2 caractères</span>
+              </div>
+            </div>
+
+            <div class="input-group">
+              <label for="register-lastname">Nom</label>
+              <input 
+                type="text" 
+                id="register-lastname" 
+                formControlName="lastName"
+                [class.error]="isRegisterFieldInvalid('lastName')"
+                placeholder="Nom">
+              <div *ngIf="isRegisterFieldInvalid('lastName')" class="field-error">
+                <span *ngIf="getRegisterControl('lastName')?.errors?.['required']">Le nom est requis</span>
+                <span *ngIf="getRegisterControl('lastName')?.errors?.['minlength']">Minimum 2 caractères</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label for="register-email">Adresse e-mail</label>
+            <input 
+              type="email" 
+              id="register-email" 
+              formControlName="email"
+              [class.error]="isRegisterFieldInvalid('email')"
+              placeholder="votre-email@exemple.com">
+            <div *ngIf="isRegisterFieldInvalid('email')" class="field-error">
+              <span *ngIf="getRegisterControl('email')?.errors?.['required']">L'email est requis</span>
+              <span *ngIf="getRegisterControl('email')?.errors?.['email']">Format d'email invalide</span>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label for="register-password">Mot de passe</label>
+            <input 
+              type="password" 
+              id="register-password" 
+              formControlName="password"
+              [class.error]="isRegisterFieldInvalid('password')"
+              placeholder="••••••••">
+            <div *ngIf="isRegisterFieldInvalid('password')" class="field-error">
+              <span *ngIf="getRegisterControl('password')?.errors?.['required']">Le mot de passe est requis</span>
+              <span *ngIf="getRegisterControl('password')?.errors?.['minlength']">Minimum 6 caractères</span>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label for="register-confirm">Confirmer le mot de passe</label>
+            <input 
+              type="password" 
+              id="register-confirm" 
+              formControlName="confirmPassword"
+              [class.error]="isRegisterFieldInvalid('confirmPassword')"
+              placeholder="••••••••">
+            <div *ngIf="isRegisterFieldInvalid('confirmPassword')" class="field-error">
+              <span *ngIf="getRegisterControl('confirmPassword')?.errors?.['required']">Confirmez votre mot de passe</span>
+              <span *ngIf="getRegisterControl('confirmPassword')?.errors?.['mismatch']">Les mots de passe ne correspondent pas</span>
+            </div>
+          </div>
+
+          <button 
+            type="submit" 
+            class="submit-btn"
+            [disabled]="isLoading || registerForm.invalid">
+            <span *ngIf="isLoading" class="spinner"></span>
+            {{ isLoading ? 'Inscription...' : "S'inscrire" }}
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

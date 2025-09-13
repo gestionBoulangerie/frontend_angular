@@ -1,0 +1,91 @@
+<div class="commandes-container">
+  <h2 class="page-title">📦 Gestion des commandes</h2>
+
+  <!-- Messages -->
+  <div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
+  <div *ngIf="isLoading" class="loading">Chargement...</div>
+
+  <!-- Tableau commandes -->
+  <table class="table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Date</th>
+        <th>Montant</th>
+        <th>Statut</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let c of commandes">
+        <td>{{ c.numero }}</td>
+        <td>{{ c.created_at | date:'short' }}</td>
+        <td>{{ c.montant_total | currency:'EUR' }}</td>
+        <td>{{ c.statut }}</td>
+        
+        <td>
+          <button class="btn-details" (click)="voirDetails(c.id)">🔍 Voir détails</button>
+          <button *ngIf="c.statut !== 'annulee'" class="btn-cancel" (click)="annulerCommande(c)">❌ Annuler</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- Modal détails -->
+<div class="modal-overlay" [class.active]="commandeSelectionnee" (click)="fermerDetails()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>Détails de la commande #{{ commandeSelectionnee?.numero }}</h3>
+      <button class="btn-close" (click)="fermerDetails()">&times;</button>
+    </div>
+
+    <div class="modal-content" *ngIf="commandeSelectionnee as cmd">
+      <td>
+      <h4>👤 Informations client</h4>
+      <p><b>Nom :</b> {{ cmd.client.nom }} {{ cmd.client.prenom }}</p>
+      <p><b>Email :</b> {{ cmd.client.email }}</p>
+      <p><b>Téléphone :</b> {{ cmd.client.telephone }}</p>
+      <p><b>Adresse :</b> {{ cmd.client.adresse }}</p></td>
+      <td>
+      <h4>📍 Livraison</h4>
+      <p><b>Adresse :</b> {{ cmd.adresse_livraison }}</p>
+      <p><b>Date prévue :</b> {{ cmd.livraison?.date_prevue | date:'short' }}</p>
+      <p><b>Statut :</b> {{ cmd.livraison?.statut || 'Non planifiée' }}</p></td>
+
+
+      <h4>🛒 Produits & Packs</h4>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>Nom</th>
+            <th>Quantité</th>
+            <th>Prix unitaire</th>
+            <th>Sous-total</th>
+          </tr>
+        </thead>
+        <tbody>
+         <tr *ngFor="let lc of commandeSelectionnee.ligneCommandes">
+  <td>{{ lc.type_ligne }}</td>
+  <td>{{ lc.produit?.nom || lc.pack?.nom }}</td>
+  <td>{{ lc.quantite }}</td>
+  <td>{{ lc.prix_unitaire | currency:'EUR' }}</td>
+  <td>{{ lc.sous_total | currency:'EUR' }}</td>
+</tr>
+
+        </tbody>
+      </table>
+
+      <h4>💰 Total HT</h4>
+      <p class="total">{{ getTotalHT(cmd.montant_total) | currency:'EUR' }}</p>
+
+      <h4>💰 Total</h4>
+      <p class="total">{{ cmd.montant_total | currency:'EUR' }}</p>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-cancel" (click)="fermerDetails()">Fermer</button>
+    </div>
+  </div>
+</div>

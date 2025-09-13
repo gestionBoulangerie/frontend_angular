@@ -1,0 +1,63 @@
+<div class="dashboard-container">
+  <!-- En-tête du dashboard -->
+  <div class="dashboard-header">
+    <h1 class="dashboard-title">Dashboard Administrateur</h1>
+    <p class="dashboard-subtitle">Gérez votre boulangerie artisanale</p>
+  </div>
+
+  <!-- Navigation par onglets -->
+  <div class="nav-tabs">
+    <a routerLink="/admin" class="nav-tab active">
+      <span>📊</span>
+      Vue d'ensemble
+    </a>
+    <a routerLink="/produits" class="nav-tab">
+      <span>📦</span>
+      Produits
+    </a>
+    <a routerLink="/categories" class="nav-tab">
+      <span>🏷️</span>
+      Catégories
+    </a>
+    <a routerLink="/packs" class="nav-tab">
+      <span>🎁</span>
+      Packs
+    </a>
+    <a routerLink="/promotions" class="nav-tab">
+      <span>💸</span>
+      Promotions
+    </a>
+    <a routerLink="/commandes" class="nav-tab">
+      <span>🛒</span>
+      Commandes
+    </a>
+    <a routerLink="/users" class="nav-tab">
+      <span>👤</span>
+      Utilisateurs
+    </a>
+    <a routerLink="/livraisons" class="nav-tab">
+      <span>🚚</span>
+      Livraisons
+    </a>
+  </div>
+
+  <!-- Cartes de statistiques -->
+  <div class="stats-grid">
+    <div class="stat-card blue">
+      <h3>Commandes aujourd'hui</h3>
+      <p class="stat-value">{{ stats.commandes_aujourd_hui }}</p>
+    </div>
+<div class="stat-card green">
+      <span>🛒 Commandes de ce moi</span>
+      <p class="stat-value">{{ stats.commandes_mois }}</p>
+    </div>
+    <div class="stat-card pink">
+      <span>📈 Chiffre d'affaires</span>
+      <p class="stat-value">{{ stats.chiffre_affaires_mois | currency:'EUR' }}</p>
+    </div>
+    <div class="stat-card orange">
+      <h3>👤Clients inscrits</h3>
+      <p class="stat-value">{{ stats.clients_total }}</p>
+    </div>
+  </div>
+</div>

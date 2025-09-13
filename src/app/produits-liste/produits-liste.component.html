@@ -1,0 +1,95 @@
+<!-- HTML amélioré avec images et design moderne -->
+<div class="produits-container">
+  <!-- Toolbar avec panier -->
+  <div class="toolbar">
+    <div class="toolbar-content">
+      <h1 class="page-title">🍞 Notre Sélection</h1>
+
+    </div>
+  </div>
+
+  <!-- Section Produits -->
+  <section class="section-produits">
+    <div class="section-header">
+      <h2 class="section-title">
+        <span class="title-icon">🥖</span>
+        Nos Produits Artisanaux
+      </h2>
+      <p class="section-subtitle">Découvrez notre sélection de produits frais du jour</p>
+    </div>
+
+    <div class="products-grid">
+      <div *ngFor="let produit of produits" class="product-card">
+        <!-- Badge promotion si applicable -->
+        <div *ngIf="produit.promotions && produit.promotions.length > 0" class="promotion-badge">
+          -{{ produit.promotions[0].valeur_reduction }}{{ produit.promotions[0].type_reduction === 'pourcentage' ? '%' :
+          '€' }}
+        </div>
+
+        <!-- Image du produit -->
+        <div class="product-image-container">
+          <img [src]="produit.photo || 'assets/images/default-product.png'" [alt]="produit.nom" class="product-image">
+          <div class="image-overlay">
+            <button class="quick-view-btn">👁️ Aperçu</button>
+          </div>
+        </div>
+
+        <!-- Informations du produit -->
+        <div class="product-info">
+          <h3 class="product-title">{{ produit.nom }}</h3>
+          <p class="product-description">{{ produit.description }}</p>
+
+          <!-- Allergènes si présents -->
+          <div *ngIf="produit.allergenes && produit.allergenes.length > 0" class="allergenes">
+            <span class="allergenes-label">⚠️</span>
+            <span class="allergenes-text">{{ produit.allergenes.join(', ') }}</span>
+          </div>
+
+          <!-- Prix -->
+          <div class="price-container">
+            <span *ngIf="produit.promotions && produit.promotions.length > 0" class="price-original">{{ produit.prix }}
+              CFA</span>
+            <span class="price-current">{{ produit.prix_promo || produit.prix }} CFA</span>
+          </div>
+
+          <!-- Stock -->
+          <div class="stock-info" [class.stock-faible]="produit.stock < 10">
+            <span class="stock-icon">📦</span>
+            <span>{{ produit.stock }} en stock</span>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="product-actions">
+
+          <!-- Pas connecté -->
+          <button *ngIf="!auth.isLoggedIn()" class="add-to-cart-btn" routerLink="/login">
+            🔑 Connecte-toi pour ajouter au panier
+          </button>
+
+          <!-- Connecté en tant que client -->
+          <button *ngIf="auth.isLoggedIn() && auth.getRole() === 'client'" class="add-to-cart-btn"
+            (click)="ajouterProduit(produit)" [disabled]="produit.stock === 0 || !produit.disponible">
+            🛒 {{ produit.stock === 0 ? 'Rupture' : 'Ajouter au panier' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+</div>
+
+<!-- MODAL Panier -->
+<div class="modal-backdrop" *ngIf="showPanier" (click)="togglePanier()"></div>
+<div class="modal-panier" *ngIf="showPanier">
+  <div class="modal-header">
+    <h2 class="modal-title">🛒 Mon Panier</h2>
+    <button class="modal-close-btn" (click)="togglePanier()">✕</button>
+  </div>
+  <div class="modal-body">
+    <app-panier></app-panier>
+  </div>
+</div>
+
+

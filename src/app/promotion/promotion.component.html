@@ -1,0 +1,258 @@
+<div class="dashboard-container">
+  <!-- En-tête -->
+  <div class="dashboard-header">
+    <h1 class="dashboard-title">Gestion des Promotions</h1>
+    <p class="dashboard-subtitle">Ajoutez et gérez vos promotions sur les produits et packs</p>
+  </div>
+
+  <!-- Messages -->
+  <div *ngIf="successMessage" class="alert alert-success">
+    {{ successMessage }}
+  </div>
+  <div *ngIf="errorMessage" class="alert alert-danger">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Navigation -->
+  <div class="nav-tabs">
+    <a href="/admin" class="nav-tab">
+      <span>📊</span> Vue d'ensemble
+    </a>
+    <a routerLink="/produits" class="nav-tab">
+      <span>📦</span> Produits
+    </a>
+    <a routerLink="/categories" class="nav-tab">
+      <span>🏷️</span> Catégories
+    </a>
+    <a routerLink="/packs" class="nav-tab">
+      <span>🎁</span> Packs
+    </a>
+    <a routerLink="/promotions" class="nav-tab active">
+      <span>💸</span> Promotions
+    </a>
+    <a href="/commandes" class="nav-tab">
+      <span>🛒</span> Commandes
+    </a>
+    
+    <a routerLink="/users" class="nav-tab ">
+      <span>👤</span> Utilisateurs
+    </a>
+        <a routerLink="/livraisons" class="nav-tab">
+            <span>🚚</span> Livraisons
+        </a>
+  </div>
+
+  <!-- Section promotions -->
+  <div class="section-header">
+    <h2 class="section-title">Liste des Promotions</h2>
+    <button class="btn-ajouter" (click)="ouvrirModal()">
+      <span>+</span> Ajouter une promotion
+    </button>
+  </div>
+
+  <!-- Loader -->
+  <div *ngIf="promotions.length === 0" class="loading">
+    <div class="spinner"></div>
+    <p>Chargement en cours...</p>
+  </div>
+
+  <!-- Liste des promotions -->
+<div class="promotions-list" *ngIf="promotions.length > 0">
+  <div class="promotions-list" *ngIf="promotions.length > 0">
+  <div *ngFor="let promo of promotions" class="promotion-card">
+    <div class="promotion-info">
+      <h3 class="promotion-nom">{{ promo.nom }}</h3>
+      <p class="promotion-description">{{ promo.description }}</p>
+      
+      <!-- Section des produits concernés -->
+      <div class="promotion-produits" *ngIf="promo.produits && promo.produits.length > 0">
+        <div class="produits-label">
+          <span class="produits-icon">🛍️</span>
+          <strong>Produits concernés ({{ promo.produits.length }}) :</strong>
+        </div>
+        <div class="produits-tags">
+          <span *ngFor="let produit of promo.produits; let i = index" 
+                class="produit-tag">
+            <!-- Photo du produit    -->
+            <div class="produit-photo" *ngIf="produit.photo">
+              <img [src]="'http://localhost:8000/storage/' + produit.photo" [alt]="produit.nom" class="produit-img">
+            </div>
+            <!-- Icône par défaut si pas de photo -->
+            <div class="produit-photo produit-no-photo" *ngIf="!produit.photo">
+              📦
+            </div>
+            <!-- Informations du produit -->
+            <div class="produit-info">
+              <span class="produit-nom">{{ produit.nom }}</span>
+              <span class="produit-prix" *ngIf="produit.prix">
+                {{ produit.prix | currency:'EUR':'symbol':'1.2-2' }}
+              </span>
+            </div>
+          </span>
+          <!-- Affichage limité avec bouton "voir plus" si trop de produits -->
+          <span *ngIf="promo.produits.length > 5" class="produits-plus">
+            <button type="button" class="btn-voir-plus" (click)="toggleProduitsVisibles(promo.id!)">
+              {{ promo.produits }}
+            </button>
+          </span>
+        </div>
+      </div>
+      
+      <!-- Message si aucun produit -->
+      <div class="promotion-produits" *ngIf="!promo.produits || promo.produits.length === 0">
+        <div class="produits-vide">
+          <span class="produits-icon">⚠️</span>
+          <em>Aucun produit associé</em>
+        </div>
+      </div>
+      
+      <div class="promotion-meta">
+        <span class="promotion-reduction">Réduction: {{ promo.valeur_reduction }}%</span>
+        <span class="promotion-dates">
+          {{ promo.date_debut | date:'shortDate' }} → {{ promo.date_fin | date:'shortDate' }}
+        </span>
+        <span class="promotion-actif" [class.actif]="promo.actif" [class.inactif]="!promo.actif">
+          {{ promo.actif ? 'Active' : 'Inactive' }}
+        </span>
+      </div>
+    </div>
+
+    <div class="promotion-actions">
+      <button class="btn-action btn-edit" (click)="ouvrirModal(promo)" title="Modifier">✏️</button>
+      <button class="btn-action btn-delete" (click)="supprimerPromotion(promo.id!)" title="Supprimer">🗑️</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- Modal ajout/modification promotion -->
+<div class="modal-overlay" [class.active]="modalOuvert" (click)="fermerModal()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3 class="modal-title">
+        {{ modeEdition ? '✏️ Modifier la promotion' : '➕ Ajouter une promotion' }}
+      </h3>
+      <button class="btn-close" (click)="fermerModal()">&times;</button>
+    </div>
+
+    <form (ngSubmit)="sauvegarderPromotion()" #promoForm="ngForm">
+      <!-- Nom -->
+      <div class="form-group">
+        <label class="form-label" for="nom">Nom <span class="required">*</span></label>
+        <input type="text" id="nom" name="nom" class="form-input"
+               [(ngModel)]="promotionActive.nom" required #nom="ngModel">
+        <div *ngIf="nom.invalid && nom.touched" class="error-text">
+          Le nom est obligatoire
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="form-group">
+        <label class="form-label" for="description">Description</label>
+        <textarea id="description" name="description" rows="3" class="form-input"
+                  [(ngModel)]="promotionActive.description"></textarea>
+      </div>
+
+      <!-- Réduction -->
+      <div class="form-group">
+        <label class="form-label" for="reduction">Réduction (%) <span class="required">*</span></label>
+        <input type="number" id="reduction" name="reduction"
+               class="form-input" min="1" max="100"
+               [(ngModel)]="promotionActive.valeur_reduction" required #reduction="ngModel">
+        <div *ngIf="reduction.invalid && reduction.touched" class="error-text">
+          La réduction doit être comprise entre 1 et 100
+        </div>
+      </div>
+
+      <!-- Dates -->
+      <div class="form-group">
+        <label class="form-label" for="date_debut">Date de début</label>
+        <input type="date" id="date_debut" name="date_debut" class="form-input"
+               [(ngModel)]="promotionActive.date_debut">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="date_fin">Date de fin</label>
+        <input type="date" id="date_fin" name="date_fin" class="form-input"
+               [(ngModel)]="promotionActive.date_fin">
+      </div>
+
+      <!-- Actif -->
+      <div class="form-group">
+        <label class="form-label">
+          <input type="checkbox" [(ngModel)]="promotionActive.actif" name="actif"> Active
+        </label>
+      </div>
+<!-- Remplacer votre ancien select par ceci -->
+<div class="form-group">
+  <label class="form-label">Produits <span class="required">*</span></label>
+  
+  <div class="produits-selector" [class.error]="produitsInvalid">
+    <!-- Select natif caché (pour la validation) -->
+    <select multiple [(ngModel)]="promotionActiveIds" name="produits" required style="display: none;">
+      <option *ngFor="let prod of produitsDisponibles" [value]="prod.id">{{ prod.nom }}</option>
+    </select>
+    
+    <!-- Affichage des produits sélectionnés -->
+    <div class="selected-products" 
+         [class.focused]="dropdownOpen"
+         (click)="toggleDropdown()">
+      
+      <!-- Tags des produits sélectionnés -->
+      <div *ngFor="let produitId of promotionActiveIds; trackBy: trackByProduitId" 
+           class="product-tag">
+        <span>{{ getProduitNom(produitId) }}</span>
+        <button type="button" class="remove-btn" 
+                (click)="retirerProduit(produitId, $event)">×</button>
+      </div>
+      
+      <!-- Placeholder si aucun produit sélectionné -->
+      <div *ngIf="promotionActiveIds.length === 0" class="products-placeholder">
+        🛍️ Cliquez pour sélectionner des produits...
+      </div>
+    </div>
+    
+    <!-- Dropdown des produits disponibles -->
+    <div class="products-dropdown" [class.open]="dropdownOpen">
+      <!-- Barre de recherche -->
+      <div class="products-search">
+        <input type="text" 
+               placeholder="🔍 Rechercher un produit..." 
+               [value]="rechercheTerme"
+               (input)="onRechercheChange($event)"
+               (keyup)="filtrerProduits()"
+               #searchInput>
+      </div>
+      
+      <!-- Liste des produits -->
+      <div *ngFor="let produit of produitsFiltres; trackBy: trackByProduit" 
+           class="product-option"
+           [class.selected]="isProduitSelectionne(produit.id)"
+           (click)="toggleProduit(produit.id)">
+        <span>{{ produit.nom }}</span>
+      </div>
+      
+      <!-- Message si aucun résultat -->
+      <div *ngIf="produitsFiltres.length === 0" class="product-option" style="color: #6c757d; cursor: default;">
+        Aucun produit trouvé
+      </div>
+    </div>
+    
+    <!-- Compteur -->
+    <div class="selection-counter" *ngIf="promotionActiveIds.length > 0">
+      {{ promotionActiveIds.length }} produit(s) sélectionné(s)
+    </div>
+  </div>
+</div>
+
+      <!-- Footer -->
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" (click)="fermerModal()">
+          ❌ Annuler
+        </button>
+        <button type="submit" class="btn-save" [disabled]="promoForm.invalid">
+          💾 {{ modeEdition ? 'Modifier' : 'Ajouter' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

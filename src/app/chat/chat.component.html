@@ -1,0 +1,38 @@
+<div class="chat-container">
+  <!-- Liste des conversations -->
+  <div class="conversation-list">
+    <h3>Conversations</h3>
+
+    <div class="new-conversation" *ngIf="auth.getRole() === 'client'"  >
+      <input [(ngModel)]="newSujet" placeholder="Nouveau sujet..." />
+      <button (click)="createConversation()">Créer</button>
+    </div>
+
+    <ul>
+      <li *ngFor="let conv of conversations"
+          (click)="selectConversation(conv)"
+          [class.active]="conv.id === selectedConversation?.id">
+        {{ conv.sujet }} ({{ conv.statut }})
+      </li>
+    </ul>
+  </div>
+
+  <!-- Zone de chat -->
+  <div class="chat-box" *ngIf="selectedConversation">
+    <h3>Chat - {{ selectedConversation.sujet }}</h3>
+
+    <div class="messages">
+      <div *ngFor="let msg of messages" 
+           [ngClass]="{'message-client': msg.user.role === 'client', 'message-employe': msg.user.role === 'employe'}">
+        <div class="bubble">
+          <strong>{{ msg.user.prenom }} {{ msg.user.nom }}:</strong> {{ msg.contenu }}
+        </div>
+      </div>
+    </div>
+
+    <div class="input-box">
+      <input [(ngModel)]="newMessage" placeholder="Écrire un message..." />
+      <button (click)="sendMessage()">Envoyer</button>
+    </div>
+  </div>
+</div>

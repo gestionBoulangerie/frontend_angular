@@ -1,0 +1,106 @@
+<div class="panier-container">
+  <h2>🛒 Mon panier</h2>
+  
+  <!-- Panier vide -->
+  <div *ngIf="panierService.getPanier().length === 0" class="panier-vide">
+    <p>Votre panier est vide.</p>
+  </div>
+  
+  <!-- Panier avec contenu -->
+  <div *ngIf="panierService.getPanier().length > 0" class="panier-contenu">
+    
+    <!-- Liste des articles -->
+    <ul>
+      <li *ngFor="let ligne of panierService.getPanier(); let i = index" class="ligne-panier">
+        
+        <!-- Informations de l'article -->
+        <div class="article-info">
+          <div class="type-ligne">{{ ligne.type_ligne }}</div>
+          <div class="article-details">
+            <span *ngIf="ligne.produit_id" class="produit-ref">Produit #{{ ligne.produit_id }}</span>
+            <span *ngIf="ligne.pack_id" class="pack-ref">Pack #{{ ligne.pack_id }}</span>
+          </div>
+        </div>
+        
+        <!-- Contrôles de quantité -->
+        <div class="quantite-controles">
+          <button 
+            class="btn-quantite btn-moins" 
+            (click)="ligne.quantite = ligne.quantite - 1" 
+            [disabled]="ligne.quantite <= 1"
+            title="Diminuer la quantité">
+            ➖
+          </button>
+          
+          <div class="quantite-display">{{ ligne.quantite }}</div>
+          
+          <button 
+            class="btn-quantite btn-plus" 
+            (click)="ligne.quantite = ligne.quantite + 1"
+            title="Augmenter la quantité">
+            ➕
+          </button>
+        </div>
+        
+        <!-- Bouton supprimer -->
+        <button 
+          class="btn-supprimer" 
+          (click)="panierService.supprimerLigne(i)"
+          title="Supprimer cet article">
+          🗑
+        </button>
+        
+      </li>
+    </ul>
+    
+    <!-- Séparateur -->
+    <hr />
+    
+    <!-- Total -->
+    <div class="total-section">
+      <h3>Total : {{ calculerTotal() | number:'1.0-0' }} article(s) </h3>
+    </div>
+    
+    <!-- Formulaire de livraison -->
+    <div class="livraison-form">
+      <h3>🚚 Informations de livraison</h3>
+      
+      <div class="form-group">
+        <label for="adresse">Adresse de livraison :</label>
+        <input 
+          type="text" 
+          id="adresse"
+          [(ngModel)]="adresseLivraison" 
+          placeholder="Entrez votre adresse complète"
+          required />
+      </div>
+      
+      <div class="form-group">
+        <label for="commentaire">Commentaire (optionnel) :</label>
+        <textarea 
+          id="commentaire"
+          [(ngModel)]="commentaire"
+          placeholder="Instructions spéciales, code d'accès, etc."></textarea>
+      </div>
+      
+      <div class="form-group">
+        <label for="paiement">Mode de paiement :</label>
+        <select id="paiement" [(ngModel)]="modePaiement">
+          <option value="">Sélectionnez un mode de paiement</option>
+          <option value="especes">💵 Espèces</option>
+          <option value="carte_bancaire">💳 Carte bancaire</option>
+          <option value="cheque">📝 Chèque</option>
+        </select>
+      </div>
+    </div>
+    
+    <!-- Bouton de validation -->
+    <button 
+      class="btn-valider" 
+      (click)="validerCommande()"
+      [disabled]="!adresseLivraison || !modePaiement">
+      ✅ Valider la commande
+    </button>
+    
+  </div>
+</div>

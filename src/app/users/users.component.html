@@ -1,0 +1,202 @@
+<div class="dashboard-container">
+    <!-- En-tête -->
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Dashboard Administrateur</h1>
+        <p class="dashboard-subtitle">Gérez vos utilisateurs</p>
+    </div>
+
+    <!-- Messages d'alerte -->
+    <div *ngIf="messageSucces" class="alert alert-success">
+        <div class="alert-content">
+            <span class="alert-icon">✅</span>
+            <span class="alert-text">{{ messageSucces }}</span>
+            <button class="alert-close" (click)="messageSucces = ''">&times;</button>
+        </div>
+    </div>
+
+    <div *ngIf="messageErreur" class="alert alert-error">
+        <div class="alert-content">
+            <span class="alert-icon">❌</span>
+            <span class="alert-text">{{ messageErreur }}</span>
+            <button class="alert-close" (click)="messageErreur = ''">&times;</button>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-tabs">
+        <a routerLink="/admin" class="nav-tab">
+            <span>📊</span> Vue d'ensemble
+        </a>
+        <a routerLink="/produits" class="nav-tab">
+            <span>📦</span> Produits
+        </a>
+        <a routerLink="/categories" class="nav-tab">
+            <span>🏷️</span> Catégories
+        </a>
+        <a routerLink="/packs" class="nav-tab">
+            <span>🎁</span> Pack
+        </a>
+        <a routerLink="/promotions" class="nav-tab">
+            <span>💸</span> Promotion
+        </a>
+        <a routerLink="/commandes" class="nav-tab">
+            <span>🛒</span> Commandes
+        </a>
+        <a routerLink="/users" class="nav-tab active">
+            <span>👤</span> Utilisateurs
+        </a>
+        <a routerLink="/livraisons" class="nav-tab">
+            <span>🚚</span> Livraisons
+        </a>
+    </div>
+
+<!-- Section utilisateurs -->
+<div class="section-header">
+  <h2 class="section-title">Gestion des utilisateurs</h2>
+
+  <div class="filters">
+    <!-- Recherche -->
+    <input type="text"
+           placeholder="🔎 Rechercher par nom ou prénom"
+           [(ngModel)]="searchTerm"
+           (input)="filtrerUsers()"
+           class="form-input" />
+
+    <!-- Filtre rôle -->
+    <select [(ngModel)]="selectedRole"
+            (change)="filtrerUsers()"
+            class="form-input">
+      <option value="">Tous les rôles</option>
+      <option value="administrateur">Administrateur</option>
+      <option value="employe">Employé</option>
+      <option value="client">Client</option>
+    </select>
+
+    <!-- Bouton ajouter -->
+    <button class="btn-ajouter" (click)="ouvrirModalAjout()">
+      <span>+</span> Ajouter un utilisateur
+    </button>
+  </div>
+</div>
+
+
+    <!-- Loader -->
+    <div *ngIf="loading && users.length === 0" class="loading">
+        <div class="spinner"></div>
+        <p>Chargement en cours...</p>
+    </div>
+
+    <!-- Liste des utilisateurs -->
+    <div class="users-list" *ngIf="!loading || users.length > 0">
+        <div *ngIf="users.length === 0 && !loading" class="empty-state">
+            <div class="empty-icon">👤</div>
+            <h3>Aucun utilisateur trouvé</h3>
+            <p>Ajoutez votre premier utilisateur</p>
+            <button class="btn-ajouter" (click)="ouvrirModalAjout()">
+                <span>+</span> Ajouter un utilisateur
+            </button>
+        </div>
+          <!-- ✅ Compteur -->
+  <div class="users-count" *ngIf="filteredUsers.length > 0">
+    {{ filteredUsers.length }} utilisateur{{ filteredUsers.length > 1 ? 's' : '' }} trouvé{{ filteredUsers.length > 1 ? 's' : '' }}
+  </div>
+
+        <!-- Cartes des utilisateurs -->
+<div *ngFor="let user of filteredUsers" class="user-card">
+
+            <div class="user-avatar">{{ (user?.prenom?.[0] || '') + (user?.nom?.[0] || '') }}</div>
+            <div class="user-info">
+                <h3 class="user-nom">{{ user.prenom }} {{ user.nom }}</h3>
+                <p class="user-email">{{ user.email }}</p>
+                <p class="user-role">🎭 Rôle : {{ user.role }}</p>
+                <p class="user-poste" *ngIf="user.poste">💼 Poste : {{ user.poste }}</p>
+                <p class="user-tel" *ngIf="user.telephone">📞 {{ user.telephone }}</p>
+                <p class="user-adresse" *ngIf="user.adresse">📍 {{ user.adresse }}</p>
+
+                <span class="user-status" [class.active]="user.actif" [class.inactive]="!user.actif">
+                    {{ user.actif ? '✅ Actif' : '❌ Inactif' }}
+                </span>
+            </div>
+
+            <div class="user-actions">
+                <button class="btn-action btn-edit" (click)="ouvrirModalModification(user)" title="Modifier">
+                    ✏️
+                </button>
+                <button class="btn-action btn-delete" (click)="supprimerUser(user.id!)" title="Supprimer">
+                    🗑️
+                </button>
+                <button class="btn-action btn-toggle" (click)="toggleActif(user)"
+                    [title]="user.actif ? 'Désactiver' : 'Activer'">
+                    {{ user.actif ? '👁️' : '👁️‍🗨️' }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal ajout/modification -->
+<div class="modal-overlay" [class.active]="modalOuvert" (click)="fermerModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <h3 class="modal-title">
+                {{ modeEdition ? '✏️ Modifier l’utilisateur' : '➕ Ajouter un utilisateur' }}
+            </h3>
+            <button class="btn-close" (click)="fermerModal()">&times;</button>
+        </div>
+
+        <form (ngSubmit)="modeEdition ? sauvegarderModifications() : ajouterUser()" #userForm="ngForm">
+            <div class="form-group">
+                <label class="form-label">Nom <span class="required">*</span></label>
+                <input type="text" [(ngModel)]="activeUser!.nom" name="nom" class="form-input" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Prénom <span class="required">*</span></label>
+                <input type="text" [(ngModel)]="activeUser!.prenom" name="prenom" class="form-input" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Email <span class="required">*</span></label>
+                <input type="email" [(ngModel)]="activeUser!.email" name="email" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Mot de passe <span class="required">*</span></label>
+                <input type="password" [(ngModel)]="activeUser!.password" name="password" class="form-input"
+                    [value]="'passer123'" required>
+            </div>
+
+
+            <div class="form-group">
+                <label class="form-label">Rôle <span class="required">*</span></label>
+                <select [(ngModel)]="activeUser!.role" name="role" class="form-input" required>
+                    <option value="administrateur" Selected>Administrateur</option>
+                    <option value="employe">Employé</option>
+                    <option value="client">Client</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Téléphone</label>
+                <input type="text" [(ngModel)]="activeUser!.telephone" name="telephone" class="form-input">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Adresse</label>
+                <input type="text" [(ngModel)]="activeUser!.adresse" name="adresse" class="form-input">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Poste</label>
+                <input type="text" [(ngModel)]="activeUser!.poste" name="poste" class="form-input">
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-cancel" (click)="fermerModal()">❌ Annuler</button>
+                <button type="submit" class="btn-save" [disabled]="loading || userForm.invalid">
+                    <span *ngIf="loading" class="btn-spinner"></span>
+                    {{ modeEdition ? '💾 Modifier' : '💾 Ajouter' }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

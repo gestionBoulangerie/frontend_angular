@@ -1,0 +1,323 @@
+.hero {
+  background: linear-gradient(120deg, #fceabb, #f8b500);
+  color: #333;
+  text-align: center;
+  padding: 80px 20px;
+}
+
+.section-temoignages {
+  background: #f9f9f9;
+  padding: 40px 20px;
+}
+
+.temoignages-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: center;
+}
+
+.temoignage {
+  background: #fff;
+  padding: 15px;
+  border-radius: 12px;
+  width: 250px;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+  text-align: center;
+}
+/* HERO SECTION */
+.hero {
+  position: relative;
+  width: 100%;
+  height: 500px;
+  
+  background-image: url('../../assets/images/i.webp');
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  text-align: center;
+  overflow: hidden;
+}
+
+.hero-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.4); /* assombrit légèrement l'image pour faire ressortir le texte */
+  z-index: 1;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 800px;
+  padding: 0 20px;
+}
+
+.hero-content h1 {
+  font-size: 3rem;
+  margin-bottom: 20px;
+  font-weight: bold;
+}
+
+.hero-content p {
+  font-size: 1.3rem;
+  margin-bottom: 30px;
+}
+
+.btn-cta {
+  background-color: #f6a623; /* couleur chaleureuse type pain/brioche */
+  color: #fff;
+  padding: 12px 30px;
+  border-radius: 30px;
+  font-weight: bold;
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+
+.btn-cta:hover {
+  background-color: #e5941f;
+  transform: scale(1.05);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .hero {
+    height: 400px;
+  }
+
+  .hero-content h1 {
+    font-size: 2rem;
+  }
+
+  .hero-content p {
+    font-size: 1rem;
+  }
+}
+.section-produits {
+  padding: 60px 20px;
+  text-align: center;
+}
+
+.section-produits .section-header h2 {
+  font-size: 2rem;
+  margin-bottom: 10px;
+}
+
+.section-produits .products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 25px;
+  margin-top: 30px;
+}
+
+.product-card {
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  text-align: left;
+  transition: transform 0.3s ease;
+}
+
+.product-card:hover {
+  transform: translateY(-5px);
+}
+
+.product-card img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+}
+
+.product-info {
+  padding: 15px;
+}
+
+.product-info h3 {
+  font-size: 1.2rem;
+  margin: 0 0 10px;
+}
+
+.product-info p {
+  font-size: 0.95rem;
+  color: #555;
+  margin: 5px 0;
+}
+
+.allergenes {
+  color: #e67e22;
+  font-size: 0.85rem;
+  margin-top: 5px;
+}
+
+.product-price {
+  margin: 10px 0;
+  font-size: 1.1rem;
+  font-weight: bold;
+  color: #e67e22;
+}
+
+.product-price small {
+  display: block;
+  font-size: 0.8rem;
+  color: #888;
+}
+
+.product-actions {
+  margin-top: 10px;
+}
+
+.product-actions button {
+  background: #e67e22;
+  color: white;
+  border: none;
+  padding: 8px 15px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.product-actions button:hover {
+  background: #d35400;
+}
+
+
+.section-packs {
+  padding: 60px 20px;
+  text-align: center;
+}
+
+.section-packs .section-header h2 {
+  font-size: 2rem;
+  margin-bottom: 10px;
+}
+
+.section-packs .packs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 25px;
+  margin-top: 30px;
+}
+
+.pack-card {
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  text-align: left;
+  transition: transform 0.3s ease;
+}
+
+.pack-card:hover {
+  transform: translateY(-5px);
+}
+
+.pack-card img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+}
+
+.pack-info {
+  padding: 15px;
+}
+
+.pack-info h3 {
+  font-size: 1.2rem;
+  margin: 0 0 10px;
+}
+
+.pack-info p {
+  font-size: 0.95rem;
+  color: #555;
+  margin: 5px 0 15px;
+}
+
+.pack-price {
+  font-size: 1.1rem;
+  font-weight: bold;
+  color: #e67e22;
+  margin-bottom: 10px;
+}
+
+.pack-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.pack-actions button {
+  flex: 1;
+  background: #e67e22;
+  color: white;
+  border: none;
+  padding: 8px 15px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.pack-actions button:nth-child(2) {
+  background: #3498db;
+}
+
+.pack-actions button:hover {
+  opacity: 0.9;
+}
+
+.dashboard-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+  background-color: #f8f9fa;
+  min-height: 100vh;
+}
+
+
+/* === Modal === */
+.modal-backdrop {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.5);
+  z-index: 10;
+}
+
+.modal-panier,
+.modal-pack {
+  position: fixed;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  background: #fff;
+  border-radius: 12px;
+  padding: 1.5rem;
+  width: 600px;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  z-index: 20;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-title {
+  font-size: 1.3rem;
+  font-weight: bold;
+}
+
+.modal-close-btn {
+  background: none;
+  border: none;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+

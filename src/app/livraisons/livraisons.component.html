@@ -1,0 +1,156 @@
+<div class="dashboard-container">
+  <!-- En-tête -->
+  <div class="dashboard-header">
+    <h1 class="dashboard-title">Gestion des Livraisons</h1>
+    <p class="dashboard-subtitle">Suivi et mise à jour des livraisons</p>
+  </div>
+
+  <!-- Messages -->
+  <div *ngIf="successMessage" class="alert alert-success">
+    {{ successMessage }}
+  </div>
+  <div *ngIf="errorMessage" class="alert alert-danger">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Navigation -->
+  <div class="nav-tabs">
+    <a routerLink="/admin" class="nav-tab" *ngIf="auth.getRole() === 'administrateur'">
+      <span>📊</span> Vue d'ensemble
+    </a>
+    <a *ngIf="auth.getRole() === 'administrateur'" routerLink="/produits" class="nav-tab">
+      <span>📦</span> Produits
+    </a>
+    <a *ngIf="auth.getRole() === 'administrateur'" routerLink="/categories" class="nav-tab">
+      <span>🏷️</span> Catégories
+    </a>
+    <a *ngIf="auth.getRole() === 'administrateur'" routerLink="/packs" class="nav-tab">
+      <span>🎁</span> Packs
+    </a>
+    <a *ngIf="auth.getRole() === 'administrateur'" routerLink="/promotions" class="nav-tab">
+      <span>💸</span> Promotions
+    </a>
+
+    <a routerLink="/commandes" class="nav-tab">
+      <span>🛒</span> Commandes
+    </a>
+
+    <a *ngIf="auth.getRole() === 'administrateur'" routerLink="/users" class="nav-tab">
+      <span>👤</span> Utilisateurs
+    </a>
+
+    <a routerLink="/livraisons" class="nav-tab active">
+      <span>🚚</span> Livraisons
+    </a>
+  </div>
+
+  <!-- Section livraisons -->
+  <div class="section-header">
+    <h2 class="section-title">Liste des Livraisons</h2>
+  </div>
+
+  <!-- Loader -->
+  <div *ngIf="loading" class="loading">
+    <div class="spinner"></div>
+    <p>Chargement en cours...</p>
+  </div>
+  <!-- Filtres -->
+  <div class="filters">
+    <!-- Recherche client -->
+    <input type="text" placeholder="🔎 Rechercher client..." [(ngModel)]="filtreClient" (input)="appliquerFiltres()"
+      class="form-input">
+
+    <!-- Filtre statut -->
+    <select [(ngModel)]="filtreStatut" (change)="appliquerFiltres()" class="form-input">
+      <option value="">Tous les statuts</option>
+      <option value="planifiee">Planifiée</option>
+      <option value="en_cours">En cours</option>
+      <option value="livree">Livrée</option>
+      <option value="echec">Échec</option>
+    </select>
+
+    <!-- Filtre date prévue -->
+    <input type="date" [(ngModel)]="filtreDate" (change)="appliquerFiltres()" class="form-input">
+  </div>
+
+  <!-- Liste -->
+  <div class="livraisons-list" *ngIf="!loading && livraisonsFiltrees.length > 0">
+    <div *ngFor="let livraison of livraisonsFiltrees" class="livraison-card">
+      <div class="livraison-info">
+        <h3 class="livraison-titre">
+          Livraison #{{ livraison.id }} – Commande #{{ livraison.commande?.numero }}
+        </h3>
+        <p>Client : {{ livraison.commande?.client?.nom }} {{ livraison.commande?.client?.prenom }}</p>
+
+        <!-- 📅 Affichage conditionnel -->
+        <p *ngIf="livraison.statut !== 'livree'">
+          📅 Date prévue : {{ livraison.date_prevue | date:'shortDate' }}
+        </p>
+        <p *ngIf="livraison.statut === 'livree'">
+          ✅ Date de livraison : {{ livraison.date_livraison | date:'short' }}
+        </p>
+
+        <p>🚚 Livreur : {{ livraison.livreur || 'Non assigné' }}</p>
+        <p>📦 Statut : {{ livraison.statut }}</p>
+        <p>📝 Commentaire : {{ livraison.commentaire || 'Aucun' }}</p>
+      </div>
+
+      <div class="livraison-actions">
+        <button class="btn-action btn-edit" (click)="ouvrirModal(livraison)" *ngIf="livraison.statut !== 'livree'">✏️
+          Modifier</button>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="!loading && livraisonsFiltrees.length === 0" class="alert alert-info">
+    Aucune livraison trouvée avec ces critères.
+  </div>
+</div>
+
+<!-- Modal modification -->
+<div class="modal-overlay" [class.active]="modalOuvert" (click)="fermerModal()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3 class="modal-title">✏️ Modifier la livraison</h3>
+      <button class="btn-close" (click)="fermerModal()">&times;</button>
+    </div>
+
+    <form *ngIf="livraisonActive" (ngSubmit)="sauvegarderLivraison()" #livraisonForm="ngForm">
+      <!-- Statut -->
+      <div class="form-group">
+        <label class="form-label">Statut <span class="required">*</span></label>
+        <select [(ngModel)]="livraisonActive.statut" name="statut" class="form-input" required>
+          <option value="planifiee">Planifiée</option>
+          <option value="en_cours">En cours</option>
+          <option value="livree">Livrée</option>
+        </select>
+      </div>
+      <!-- Date prévue -->
+      <div class="form-group">
+        <label class="form-label">📅 Date prévue</label>
+        <input type="date" [(ngModel)]="livraisonActive.date_prevue" name="date_prevue" class="form-input">
+      </div>
+
+      <!-- Livreur -->
+      <div class="form-group">
+        <label class="form-label">Livreur</label>
+        <input type="text" [(ngModel)]="livraisonActive.livreur" name="livreur" class="form-input">
+      </div>
+
+      <!-- Commentaire -->
+      <div class="form-group">
+        <label class="form-label">Commentaire</label>
+        <textarea [(ngModel)]="livraisonActive.commentaire" name="commentaire" rows="3" class="form-input"></textarea>
+      </div>
+
+      <!-- Footer -->
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" (click)="fermerModal()">❌ Annuler</button>
+        <button type="submit" class="btn-save" [disabled]="livraisonForm.invalid || loading">
+          💾 Sauvegarder
+        </button>
+      </div>
+    </form>
+
+  </div>
+</div>

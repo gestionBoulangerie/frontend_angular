@@ -1,0 +1,173 @@
+<div class="dashboard-container">
+  <!-- En-tête du dashboard -->
+  <div class="dashboard-header">
+    <h1 class="dashboard-title">Dashboard Administrateur</h1>
+    <p class="dashboard-subtitle">Gérez votre boulangerie artisanale</p>
+  </div>
+
+  <!-- Messages d'alerte -->
+  <div *ngIf="messageSucces" class="alert alert-success">
+    <div class="alert-content">
+      <span class="alert-icon">✅</span>
+      <span class="alert-text">{{ messageSucces }}</span>
+      <button class="alert-close" (click)="messageSucces = ''">&times;</button>
+    </div>
+  </div>
+
+  <div *ngIf="messageErreur" class="alert alert-error">
+    <div class="alert-content">
+      <span class="alert-icon">❌</span>
+      <span class="alert-text">{{ messageErreur }}</span>
+      <button class="alert-close" (click)="messageErreur = ''">&times;</button>
+    </div>
+  </div>
+
+  <!-- Navigation par onglets -->
+  <div class="nav-tabs">
+    <a href="/admin" class="nav-tab">
+      <span>📊</span>
+      Vue d'ensemble
+    </a>
+    <a routerLink="/produits" class="nav-tab">
+      <span>📦</span>
+      Produits
+    </a>
+
+    <a href="#" class="nav-tab active">
+      <span>🏷️</span>
+      Catégories
+    </a>
+      <a routerLink="/packs" class="nav-tab">
+    <span>🎁</span>
+    Pack
+  </a>
+  <a routerLink="/promotions" class="nav-tab">
+    <span>💸</span>
+    Promotion
+  </a>
+    <a href="#" class="nav-tab">
+      <span>🛒</span>
+      Commandes
+    </a>
+    
+    <a routerLink="/users" class="nav-tab ">
+      <span>👤</span> Utilisateurs
+    </a>
+        <a routerLink="/livraisons" class="nav-tab">
+            <span>🚚</span> Livraisons
+        </a>
+  </div>
+
+  <!-- Section de gestion des catégories -->
+  <div class="section-header">
+    <h2 class="section-title">Gestion des catégories</h2>
+    <button class="btn-ajouter" (click)="ouvrirModalAjout()">
+      <span>+</span>
+      Ajouter une catégorie
+    </button>
+  </div>
+
+  <!-- Loader -->
+  <div *ngIf="loading && categories.length === 0" class="loading">
+    <div class="spinner"></div>
+    <p>Chargement en cours...</p>
+  </div>
+
+  <!-- Grille des catégories -->
+  <div class="categories-grid" *ngIf="!loading || categories.length > 0">
+    <!-- Message si aucune catégorie -->
+    <div *ngIf="categories.length === 0 && !loading" class="empty-state">
+      <div class="empty-icon">📦</div>
+      <h3>Aucune catégorie trouvée</h3>
+      <p>Commencez par ajouter votre première catégorie</p>
+      <button class="btn-ajouter" (click)="ouvrirModalAjout()">
+        <span>+</span>
+        Ajouter une catégorie
+      </button>
+    </div>
+
+    <!-- Cartes des catégories -->
+    <div *ngFor="let categorie of categories" class="category-card">
+      <div class="category-content">
+        <!-- Image de la catégorie -->
+        <div class="category-image-container">
+          <div class="category-image-emoji">
+            {{ categorie.nom === 'Pains' ? '🥖' :
+            categorie.nom === 'Viennoiseries' ? '🥐' :
+            categorie.nom === 'Gâteaux' ? '🎂' :
+            categorie.nom === 'Biscuits' ? '🍪' :
+            categorie.nom === 'Saisonniers' ? '🎄' : '📦' }}
+          </div>
+        </div>
+
+        <!-- Informations de la catégorie -->
+        <div class="category-info">
+          <h3 class="category-name">{{ categorie.nom }}</h3>
+          <p class="category-description">{{ categorie.description }}</p>
+          <span class="category-count">0 produit(s)</span>
+        </div>
+
+        <!-- Actions -->
+        <div class="category-actions">
+          <span class="status-badge status-active">
+            Active
+          </span>
+          <div class="action-buttons">
+            <button class="btn-action btn-edit" (click)="ouvrirModalModification(categorie)" title="Modifier">
+              ✏️
+            </button>
+            <button class="btn-action btn-delete" (click)="supprimerCategorie(categorie.id)" title="Supprimer">
+              🗑️
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal d'ajout/modification -->
+<div class="modal-overlay" [class.active]="modalOuvert" (click)="fermerModal()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3 class="modal-title">
+        {{ modeEdition ? '✏️ Modifier la catégorie' : '➕ Ajouter une catégorie' }}
+      </h3>
+      <button class="btn-close" (click)="fermerModal()">&times;</button>
+    </div>
+
+    <form (ngSubmit)="modeEdition ? sauvegarderModifications() : ajouterCategorie()" #categorieForm="ngForm">
+      <div class="form-group">
+        <label class="form-label" for="nom">Nom <span class="required">*</span></label>
+        <input type="text" id="nom" name="nom" class="form-input" placeholder="Entrez le nom de la catégorie"
+          [(ngModel)]="activeCategorie.nom" required #nom="ngModel">
+        <div *ngIf="nom.invalid && nom.touched" class="error-text">
+          Le nom est obligatoire
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="description">Description <span class="required">*</span></label>
+        <textarea id="description" name="description" rows="3" class="form-input"
+          placeholder="Entrez la description de la catégorie" [(ngModel)]="activeCategorie.description" required
+          #description="ngModel">
+</textarea>
+
+        <div *ngIf="description.invalid && description.touched" class="error-text">
+          La description est obligatoire
+        </div>
+
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" (click)="fermerModal()">
+          ❌ Annuler
+        </button>
+        <button type="submit" class="btn-save" [disabled]="loading || categorieForm.invalid">
+          <span *ngIf="loading" class="btn-spinner"></span>
+          {{ modeEdition ? '💾 Modifier' : '💾 Ajouter' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
